@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方块工坊 · 我的世界三维建筑与红石投影工坊</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><linearGradient id='crystal' x2='.7' y2='1'><stop stop-color='%23ffffff' stop-opacity='.94'/><stop offset='.58' stop-color='%23dcdcdc' stop-opacity='.22'/><stop offset='1' stop-color='%23ffffff' stop-opacity='.75'/></linearGradient><g stroke='%23ffffff' stroke-width='1.1' stroke-linejoin='round' fill='url(%23crystal)'><path d='M2.5 9 16 1.5 29.5 9 16 16.5Z'/><path d='M2.5 9 16 16.5V30L2.5 22.5Z' fill-opacity='.85'/><path d='M29.5 9 16 16.5V30L29.5 22.5Z' fill-opacity='.48'/></g></svg>" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none">
+    <defs>
+      <filter id="liquid-refraction" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".012 .019" numOctaves="2" seed="8" result="waves"/>
+        <feDisplacementMap in="SourceGraphic" in2="waves" scale="10" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+        <feSpecularLighting in="waves" surfaceScale="4" specularConstant=".28" specularExponent="22" lighting-color="#ffffff" result="silver">
+          <feDistantLight azimuth="225" elevation="51"/>
+        </feSpecularLighting>
+        <feComposite in="silver" in2="bent" operator="atop"/>
+      </filter>
+    </defs>
+  </svg>
+  <div class="glass-ambient" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+  <div class="studio-layout">
+    <!-- Top 56px Frosted Glass Command Bar -->
+    <header class="topbar">
+      <span class="glass-lens" aria-hidden="true"></span>
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+            <linearGradient id="crystal" x2=".7" y2="1">
+              <stop stop-color="#ffffff" stop-opacity=".94"/>
+              <stop offset=".58" stop-color="#dcdcdc" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity=".75"/>
+            </linearGradient>
+            <g stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" fill="url(#crystal)">
+              <path d="M2.5 9 16 1.5 29.5 9 16 16.5Z"/>
+              <path d="M2.5 9 16 16.5V30L2.5 22.5Z" fill-opacity=".85"/>
+              <path d="M29.5 9 16 16.5V30L29.5 22.5Z" fill-opacity=".48"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="brand-title">方块工坊<span>三维工坊</span></h1>
+        <span class="divider"></span>
+        <input type="text" id="bp-name-input" class="bp-name-input" value="绿宝石浮空灯塔" maxlength="60" title="点击修改当前蓝图名称" aria-label="蓝图名称" />
+        <span class="meta-stat" id="meta-stats">0 块 · 0×0×0</span>
+      </div>
+
+      <div class="topbar-controls">
+        <input type="file" id="litematic-file-input" accept=".litematic,.nbt" hidden />
+        <input type="file" id="pack-file-input" accept=".jar,.zip" hidden />
+        <button class="tbtn" id="btn-import-litematic" title="导入本地 .litematic 投影文件进行 3D 预览与替换修改">
+          <svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V3M7 8l5-5 5 5"/></svg>
+          <span>导入投影</span>
+        </button>
+        <button class="tbtn" id="btn-assets-modal" title="切换本机 Minecraft 原版 .jar 或导入自定义材质包">
+          <svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+          <span id="assets-btn-label">材质源</span>
+        </button>
+        <span class="divider"></span>
+        <button class="tbtn square" id="btn-undo" title="撤销 (Ctrl+Z)" aria-label="撤销">
+          <svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg>
+        </button>
+        <button class="tbtn square" id="btn-redo" title="重做 (Ctrl+Y)" aria-label="重做">
+          <svg viewBox="0 0 24 24"><path d="M15 5l6 6-6 6m5-6H10q-7 0-7 8"/></svg>
+        </button>
+        <button class="tbtn" id="btn-showcase">展示</button>
+        <button class="tbtn square" id="btn-night" title="切换白昼/夜晚发光预览" aria-label="切换昼夜">
+          <svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        </button>
+        <div class="theme-picker" id="theme-picker">
+          <button class="tbtn square" id="btn-theme" title="选择界面主题" aria-label="选择界面主题" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.1-.9-2-2-2h-1.3a2.7 2.7 0 0 1-2.7-2.7V6a3 3 0 0 0-3-3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="6.5" r="1"/></svg>
+          </button>
+          <div class="theme-menu" id="theme-menu" role="menu" hidden>
+            <div class="theme-menu-title">界面主题</div>
+            <button class="theme-option" data-theme-choice="liquid-dark" role="menuitemradio" aria-checked="true">
+              <span class="theme-swatch swatch-dark"></span><span><strong>深色液态玻璃</strong><small>默认工作台</small></span>
+            </button>
+            <button class="theme-option" data-theme-choice="pearl-glass" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-pearl"></span><span><strong>珍珠白玻璃</strong><small>iOS 风格半透明</small></span>
+            </button>
+            <button class="theme-option" data-theme-choice="graphite" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-graphite"></span><span><strong>石墨灰</strong><small>低对比专注模式</small></span>
+            </button>
+            <button class="theme-option" data-theme-choice="aurora" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-aurora"></span><span><strong>极光蓝紫</strong><small>冷色氛围玻璃</small></span>
+            </button>
+          </div>
+        </div>
+        <button class="tbtn square" id="btn-rotate" title="自动旋转展示" aria-label="自动旋转">
+          <svg viewBox="0 0 24 24"><path d="M20 7a9 9 0 1 0 1 8M20 2v5h-5"/></svg>
+        </button>
+        <button class="tbtn square" id="btn-fit" title="镜头自适应居中" aria-label="居中">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>
+        </button>
+        <span class="divider"></span>
+        <button class="tbtn" id="btn-save-bp" title="保存蓝图到本地仓库">
+          <svg viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3h1M7 3v6h9V3M7 21v-8h10v8"/></svg>
+          <span>保存</span>
+        </button>
+        <button class="tbtn" id="btn-export-mcfunc" title="导出贪心 /fill 压缩后的 .mcfunction 指令">
+          <svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8L20 9h-7Z"/></svg>
+          <span>/fill</span>
+        </button>
+        <button class="tbtn primary-brass" id="btn-export-litematic" title="保存投影到蓝图库 · 按住 Shift 点击可另存为">
+          <svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v13M7 11l5 5 5-5"/></svg>
+          <span>导出 .litematic</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <!-- Left 292px Tactile Voxel Catalog & Tools Sidebar -->
+      <aside class="sidebar left-sidebar">
+        <span class="glass-lens" aria-hidden="true"></span>
+        <div class="tab-bar" id="left-tabs">
+          <button class="tab-btn active" data-tab="build">建造图鉴</button>
+          <button class="tab-btn" data-tab="gen">改造与像素</button>
+          <button class="tab-btn" data-tab="library">蓝图库</button>
+        </div>
+
+        <!-- Tab: Build & 3-Column Voxel Catalog -->
+        <div class="tab-pane active" id="pane-build">
+          <section class="wb-section">
+            <div class="sec-head">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 17h9m4 0h3M9 3h4v6H9Zm4 11h4v6h-4Z"/></svg>
+                沙盘工具
+              </h2>
+              <button class="mini-danger" id="btn-clear-canvas" title="清空当前画布（Ctrl+Z 可撤销）">清空</button>
+            </div>
+
+            <div class="tool-grid" id="tool-grid">
+              <button class="tool-btn active" data-tool="place" title="放置方块 (1)">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4Zm4 8h8m-4-4v8"/></svg>
+                <span>放置</span>
+              </button>
+              <button class="tool-btn" data-tool="break" title="破坏方块 (2)">
+                <svg viewBox="0 0 24 24"><path d="m4 18 10-10 3 3L7 21ZM8 6l4-4 9 9-4 4M8 6l4 4"/></svg>
+                <span>破坏</span>
+              </button>
+              <button class="tool-btn" data-tool="paint" title="替换涂刷 (3)">
+                <svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+                <span>替换</span>
+              </button>
+              <button class="tool-btn" data-tool="pick" title="吸取方块 (4)">
+                <svg viewBox="0 0 24 24"><path d="M14 6l4-4 4 4-4 4m-6-6 8 8M14 7 4 17l-1 4 4-1L17 10"/></svg>
+                <span>吸取</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">镜像轴</span>
+              <label class="toggle-btn-wrap"><input type="checkbox" id="chk-mirror-x" hidden /><span class="tbtn compact-btn">X 轴对称</span></label>
+              <label class="toggle-btn-wrap"><input type="checkbox" id="chk-mirror-z" hidden /><span class="tbtn compact-btn">Z 轴对称</span></label>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">沙盘预设</span>
+              <button class="tbtn compact-btn sb-preset" data-sb="16,16,16">16³</button>
+              <button class="tbtn compact-btn sb-preset" data-sb="32,32,32">32³</button>
+              <button class="tbtn compact-btn sb-preset" data-sb="64,48,64">64³</button>
+              <button class="tbtn compact-btn sb-preset" data-sb="128,64,128">128</button>
+            </div>
+
+            <div class="sandbox-inline">
+              <input type="number" id="sb-x" value="32" min="8" max="512" aria-label="沙盘长 X" title="沙盘长 X" />
+              <input type="number" id="sb-y" value="32" min="8" max="512" aria-label="沙盘高 Y" title="沙盘高 Y" />
+              <input type="number" id="sb-z" value="32" min="8" max="512" aria-label="沙盘宽 Z" title="沙盘宽 Z" />
+              <button class="tbtn compact-btn" id="btn-apply-sandbox">应用</button>
+            </div>
+
+            <div class="setting-row fluid-row">
+              <span class="setting-label">水流模拟</span>
+              <label class="toggle-btn-wrap"><input type="checkbox" id="chk-auto-fluid" checked hidden /><span class="tbtn compact-btn">实时流动</span></label>
+              <button class="tbtn compact-btn" id="btn-sim-fluid" title="按原版水物理模拟当前所有水源与含水方块流动">模拟</button>
+              <button class="tbtn compact-btn" id="btn-clear-fluid" title="清除衍生流动水，保留水源与含水方块">清流</button>
+            </div>
+            <span id="sandbox-size-label" hidden>32×32×32</span>
+          </section>
+
+          <section class="wb-section catalog-section">
+            <div class="sec-head">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></svg>
+                方块图鉴
+                <small class="hint" id="catalog-count">66 种</small>
+              </h2>
+              <span class="selected-block-pill" id="selected-block-name">石砖</span>
+            </div>
+
+            <div class="catalog-filter-row">
+              <label class="search-field">
+                <svg viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+                <input type="search" id="block-search" placeholder="搜索方块…" />
+              </label>
+              <select id="block-cat-select" class="select-input cat-select" aria-label="方块分类"></select>
+            </div>
+            <div class="cat-pills" id="block-cat-pills" hidden></div>
+
+            <div class="block-grid" id="block-grid"></div>
+          </section>
+        </div>
+
+        <!-- Tab: Procedural Generators & Pixel Art Studio -->
+        <div class="tab-pane" id="pane-gen">
+          <section class="wb-section">
+            <div class="sec-head">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>
+                图片转像素画与浮雕
+              </h2>
+            </div>
+            <p class="sub-note">采样本机原版 JAR 242 种真实实体方块贴图，采用 CIEDE2000 色差与蛇形可控抖动，支持自定义长×高×厚实时预览。</p>
+            <input type="file" id="px-file-input" accept="image/*" hidden />
+            <button class="tbtn primary-brass full-w" id="btn-upload-img">选择图片打开像素画工作室</button>
+            <button class="tbtn full-w" id="btn-open-px-studio" hidden style="margin-top:8px;">重新调整当前图片参数</button>
+          </section>
+
+          <section class="wb-section" style="border-bottom:0;flex:1;overflow-y:auto;">
+            <div class="sec-head">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/></svg>
+                投影空间改造工坊
+              </h2>
+              <span class="hint">可撤销</span>
+            </div>
+
+            <div class="ops-group">
+              <div class="ops-label">方向旋转与镜像（同步方块朝向状态）</div>
+              <div class="ops-grid-3">
+                <button class="tbtn compact-btn" id="btn-op-rot-cw" title="顺时针旋转 90°">右转 90°</button>
+                <button class="tbtn compact-btn" id="btn-op-rot-ccw" title="逆时针旋转 90°">左转 90°</button>
+                <button class="tbtn compact-btn" id="btn-op-rot-180" title="水平翻转 180°">翻转 180°</button>
+              </div>
+              <div class="ops-grid-2" style="margin-top:6px;">
+                <button class="tbtn compact-btn" id="btn-op-mirror-x" title="沿 X 轴东西镜像并翻转楼梯/门/红石">东西镜像 X</button>
+                <button class="tbtn compact-btn" id="btn-op-mirror-z" title="沿 Z 轴南北镜像并翻转楼梯/门/红石">南北镜像 Z</button>
+              </div>
+            </div>
+
+            <div class="ops-group">
+              <div class="ops-head-row">
+                <span class="ops-label" style="margin:0;">Y 轴层级精准裁切</span>
+                <button class="tbtn compact-btn" id="btn-op-sync-slice" style="height:24px;font-size:11.5px;">读取当前切片</button>
+              </div>
+              <div class="slice-range-row">
+                <label><span>最低 Y</span><input type="number" id="op-slice-min" value="0" /></label>
+                <label><span>最高 Y</span><input type="number" id="op-slice-max" value="32" /></label>
+              </div>
+              <div class="ops-grid-2" style="margin-top:6px;">
+                <button class="tbtn compact-btn" id="btn-op-slice-keep">仅保留区间</button>
+                <button class="tbtn compact-btn" id="btn-op-slice-remove">切除该区间</button>
+              </div>
+            </div>
+
+            <div class="ops-group">
+              <div class="ops-label">生存施工一键优化</div>
+              <div class="ops-stack">
+                <button class="tbtn compact-btn full-w" id="btn-op-align">贴地居中归零（Y=0 对齐沙盘）</button>
+                <button class="tbtn compact-btn full-w" id="btn-op-strip">清理施工辅助块（脚手架/屏障/结构空位）</button>
+                <button class="tbtn compact-btn full-w" id="btn-op-hollow">智能掏空内部省料（保留红石与外表面）</button>
+              </div>
+            </div>
+
+            <div class="ops-group" style="margin-bottom:0;">
+              <div class="ops-head-row">
+                <span class="ops-label" style="margin:0;">红石与生存施工体检</span>
+                <button class="tbtn compact-btn verdigris-on" id="btn-op-diagnose" style="height:25px;font-size:12px;">立即体检</button>
+              </div>
+              <div class="diag-list" id="op-diag-list">
+                <div class="sub-note" style="margin:0;">点击「立即体检」检测悬空重力块、火源引燃风险、红石元件统计与可刷怪顶面。</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tab: Blueprint Library -->
+        <div class="tab-pane" id="pane-library">
+          <section class="wb-section" style="border-bottom:0;flex:1;overflow-y:auto;">
+            <div class="sec-head">
+              <h2>本地蓝图仓库</h2>
+              <button class="tbtn compact-btn verdigris-on" id="btn-new-bp">新建自定义蓝图</button>
+            </div>
+
+            <div class="new-bp-panel" id="new-bp-panel" hidden>
+              <div class="ops-head-row" style="margin-bottom:8px;">
+                <strong style="font-size:13px;color:var(--text-main);">自定义蓝图尺寸与画布</strong>
+                <button class="tbtn compact-btn" id="btn-cancel-new-bp" style="height:24px;padding:0 7px;">收起</button>
+              </div>
+              <div class="param-row" style="margin-bottom:8px;">
+                <label>蓝图名称</label>
+                <input type="text" id="new-bp-name" class="text-input" value="新建自定义蓝图" maxlength="40" style="height:30px;" />
+              </div>
+              <div class="param-row" style="margin-bottom:6px;">
+                <label>自定义长 × 高 × 宽（8 ~ 512 格）</label>
+                <div class="sandbox-inline" style="margin-top:2px;grid-template-columns:1fr 1fr 1fr;">
+                  <input type="number" id="new-bp-x" value="32" min="8" max="512" title="长 X" />
+                  <input type="number" id="new-bp-y" value="32" min="8" max="512" title="高 Y" />
+                  <input type="number" id="new-bp-z" value="32" min="8" max="512" title="宽 Z" />
+                </div>
+              </div>
+              <div class="ops-grid-4" style="margin-bottom:8px;">
+                <button class="tbtn compact-btn new-bp-preset" data-size="16,16,16">16³</button>
+                <button class="tbtn compact-btn new-bp-preset" data-size="32,32,32">32³</button>
+                <button class="tbtn compact-btn new-bp-preset" data-size="64,48,64">64×48</button>
+                <button class="tbtn compact-btn new-bp-preset" data-size="128,64,128">128</button>
+              </div>
+              <div class="param-row" style="margin-bottom:10px;">
+                <label>初始画布底板</label>
+                <select id="new-bp-floor" class="select-input" style="height:30px;font-size:12.5px;">
+                  <option value="empty">纯空白画布（0 块）</option>
+                  <option value="markers">四角边界标桩（快速定位范围）</option>
+                  <option value="floor">铺设 1 层平滑石头底板（限 ≤64×64）</option>
+                </select>
+              </div>
+              <button class="tbtn primary-brass full-w" id="btn-create-custom-bp" style="height:32px;">确认创建并打开蓝图</button>
+            </div>
+
+            <div class="sec-head">
+              <h2>投影文件</h2>
+              <button class="tbtn compact-btn" id="open-projections" hidden>打开文件夹</button>
+            </div>
+            <ul class="bp-list" id="projection-list" style="max-height:230px;overflow:auto"></ul>
+            <h3 class="sub-note">已保存的蓝图</h3>
+            <ul class="bp-list" id="bp-list"></ul>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Borderless Deep-Space 3D Viewport -->
+      <main class="viewport-wrap" id="viewport-dropzone">
+        <canvas id="mc-canvas" aria-label="三维建筑沙盘"></canvas>
+
+        <!-- Drag & Drop Overlay -->
+        <div class="drop-overlay" id="drop-overlay" hidden>
+          <div class="drop-card">
+            <svg viewBox="0 0 24 24" class="drop-svg"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>
+            <strong>松手即可导入投影、图片或材质包</strong>
+            <span>支持 .litematic 投影修改 · PNG/JPG 转高清像素画 · .jar/.zip 材质包</span>
+          </div>
+        </div>
+
+        <!-- Top Centered Floating Status & Highlight Bar -->
+        <div class="hud-top-bar">
+          <span class="glass-lens" aria-hidden="true"></span>
+          <span class="hud-coords" id="hud-hover-info">悬停方块查看坐标 · 支持拖入 .litematic 投影</span>
+          <span class="hud-mirror-tag" id="hud-mirror-badge" hidden>镜像对称</span>
+          <button class="tbtn compact-btn verdigris-on" id="hud-highlight-pill" hidden title="清空全部高亮（Esc）">全部退出</button>
+        </div>
+
+        <div class="hud-tips">拖动旋转 · 滚轮缩放 · Shift + 拖动平移 · 左键放置 · 右键破坏</div>
+
+        <!-- Bottom Centered Floating Y-Slice & Camera Presets Bar -->
+        <div class="hud-bottom-dock">
+          <span class="glass-lens" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" class="brass-icon"><path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+          <span class="dock-label">Y 切片</span>
+          <input type="range" id="layer-slice" min="0" max="20" value="20" class="slider dock-slider" aria-label="Y 轴切片" />
+          <span class="dock-val" id="slice-label">全层</span>
+          <button class="tbtn compact-btn" id="btn-slice-all">全层</button>
+          <span class="divider"></span>
+          <div class="view-presets">
+            <button class="tbtn compact-btn" data-cam-view="iso">透视</button>
+            <button class="tbtn compact-btn" data-cam-view="front">正面</button>
+            <button class="tbtn compact-btn" data-cam-view="top">俯视</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right 356px Block Inspector & 2-Column Smart Replacer Workbench -->
+      <aside class="sidebar right-sidebar">
+        <span class="glass-lens" aria-hidden="true"></span>
+        <div class="tab-bar" id="right-tabs">
+          <button class="tab-btn active" data-tab="replacer">投影替换</button>
+          <button class="tab-btn" data-tab="materials">材料清单</button>
+          <button class="tab-btn" data-tab="tools">生存工具</button>
+        </div>
+
+        <!-- Tab: Smart Schematic Block Replacer (Default Active!) -->
+        <div class="tab-pane active" id="pane-replacer">
+          <section class="wb-section inspect-section">
+            <div class="sec-head">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg>
+                方块检查
+              </h2>
+            </div>
+
+            <div class="prop-inspect-box" id="prop-inspect-box">
+              请在下方蓝图用料中点选任意方块
+            </div>
+
+            <div id="highlight-palette" role="group" aria-label="当前材质高亮色" hidden>
+              <label class="hl-picker" title="自定义当前高亮色">
+                <input type="color" class="hl-color-input" aria-label="自定义当前高亮色">
+              </label>
+            </div>
+
+            <div class="mode-switch">
+              <button class="tbtn mode-pill active" id="rep-mode-redstone">
+                <svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8L20 9h-7Z"/></svg>
+                <span>红石等价</span>
+              </button>
+              <button class="tbtn mode-pill" id="rep-mode-aesthetic">
+                <svg viewBox="0 0 24 24"><path d="m9 13 9-10q4-2 3 3L11 16M3 21q2-2 2-5c1-5 8-2 6 2-1 3-5 3-8 3Z"/></svg>
+                <span>建筑换肤</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="wb-section quick-mat-section" id="highlight-bar-section" hidden>
+            <div class="sec-head">
+              <h2>高亮材质 <span class="hint" id="highlight-count">0 种</span></h2>
+              <button class="tbtn compact-btn" id="btn-recolor-highlights" title="为全部高亮材质重新分配对比色">重配对比色</button>
+              <button class="tbtn compact-btn" id="btn-clear-highlight" title="清空全部高亮（Esc）">清空</button>
+            </div>
+            <div id="highlight-chips"></div>
+          </section>
+
+          <section class="wb-section quick-mat-section" id="scene-extras-section" hidden>
+            <div class="sec-head" style="margin-bottom:8px;">
+              <h2>实体与容器</h2>
+              <span class="hint" id="scene-extras-count">0 项</span>
+            </div>
+            <div class="extras-list" id="scene-extras-list"></div>
+          </section>
+
+          <section class="wb-section quick-mat-section">
+            <div class="sec-head" style="margin-bottom:8px;">
+              <h2>蓝图用料</h2>
+              <span class="hint" id="rep-types-count">0 种</span>
+            </div>
+            <ul class="rep-source-list" id="rep-source-list"></ul>
+          </section>
+
+          <div class="rec-header-bar">
+            <h2>
+              <svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg>
+              替换工作台
+            </h2>
+            <span class="hint" id="rep-matches-count">0 候选</span>
+          </div>
+
+          <div class="rec-list" id="rep-rec-list"></div>
+
+          <footer class="manual-replace-box">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+              <input type="search" id="rep-manual-search" placeholder="搜索全部原版方块（栅栏门 / 活板门 / 樱花）" />
+            </label>
+            <div class="manual-row">
+              <select id="rep-manual-select" class="select-input" aria-label="手动替换目标方块"></select>
+              <button class="tbtn compact-btn" id="btn-rep-manual-go">全部替换</button>
+            </div>
+          </footer>
+        </div>
+
+        <!-- Tab: Material List -->
+        <div class="tab-pane" id="pane-materials">
+          <div class="kpi-strip">
+            <div class="kpi"><span>总方块</span><strong id="mat-total">0</strong></div>
+            <div class="kpi"><span>组数 (64)</span><strong id="mat-stacks">0</strong></div>
+            <div class="kpi"><span>潜影盒</span><strong id="mat-shulkers">0</strong></div>
+          </div>
+
+          <section class="wb-section" style="border-bottom:0;flex:1;min-height:0;display:flex;flex-direction:column;">
+            <div class="sec-head">
+              <h2>生存备料清单</h2>
+              <button class="tbtn compact-btn" id="btn-copy-md">复制 Markdown</button>
+            </div>
+            <ul class="mat-list" id="mat-list"></ul>
+          </section>
+        </div>
+
+        <!-- Tab: Survival Tools -->
+        <div class="tab-pane" id="pane-tools">
+          <section class="wb-section">
+            <div class="sec-head"><h2>主世界 / 下界 8:1 坐标换算</h2></div>
+            <select id="nether-from" class="select-input" style="margin-bottom:10px;">
+              <option value="overworld">输入主世界坐标，换算下界坐标</option>
+              <option value="nether">输入下界坐标，换算主世界坐标</option>
+            </select>
+            <div class="coord-inputs">
+              <label>X <input type="number" id="coord-x" value="256" /></label>
+              <label>Y <input type="number" id="coord-y" value="64" /></label>
+              <label>Z <input type="number" id="coord-z" value="-128" /></label>
+            </div>
+            <div class="tool-result" id="nether-result"></div>
+          </section>
+
+          <section class="wb-section" style="border-bottom:0;flex:1;overflow-y:auto;">
+            <div class="sec-head">
+              <h2>铁砧附魔最优合并顺序</h2>
+              <button class="tbtn compact-btn" id="btn-anvil-sword">神剑 7 附魔</button>
+            </div>
+            <p class="sub-note">按平衡二叉树最小累计惩罚排序，避免触发「过于昂贵（&gt;39 级）」。</p>
+            <div class="anvil-add-row">
+              <input type="text" id="ench-name" class="text-input" placeholder="附魔名称（如 锋利 V）" />
+              <input type="number" id="ench-cost" class="num-mini" value="5" min="1" max="30" title="基础附魔等级消耗" />
+              <button class="tbtn compact-btn" id="btn-ench-add">添加</button>
+            </div>
+            <div class="ench-tags" id="ench-tags"></div>
+            <div class="tool-result" id="anvil-result"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal: .mcfunction /fill Compressor -->
+  <div class="modal-backdrop" id="mcfunc-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>.mcfunction 3D 贪心 /fill 压缩指令</h3>
+        <button class="tbtn square" id="btn-close-mcfunc" aria-label="关闭">×</button>
+      </div>
+      <div class="mcfunc-stats" id="mcfunc-stats"></div>
+      <div class="mcfunc-opts">
+        <label class="chip-toggle"><input type="checkbox" id="chk-optimize-fill" checked /> <span>启用 3D 贪心 /fill 合并（单条上限 32,768 格）</span></label>
+        <button class="tbtn compact-btn" id="btn-regen-mcfunc">重新生成</button>
+      </div>
+      <textarea id="mcfunc-output" class="code-box" readonly spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button class="tbtn" id="btn-copy-mcfunc">复制全部指令</button>
+        <button class="tbtn primary-brass" id="btn-dl-mcfunc">下载 .mcfunction 文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: High-Fidelity Pixel-Art Studio -->
+  <div class="modal-backdrop" id="pixel-modal" hidden>
+    <div class="modal-box pixel-studio-box">
+      <div class="modal-head">
+        <h3>高清图片转方块工作室（CIEDE2000 · 方块材质配色）</h3>
+        <button class="tbtn square" id="btn-close-pixel" aria-label="关闭">×</button>
+      </div>
+
+      <div class="px-scroll" tabindex="0" aria-label="像素画设置">
+      <div class="px-compare-grid">
+        <div class="px-canvas-card">
+          <div class="px-card-label"><span>原图预览</span><span id="px-src-dim">--</span></div>
+          <div class="px-canvas-stage"><canvas id="px-orig-canvas"></canvas></div>
+        </div>
+        <div class="px-canvas-card">
+          <div class="px-card-label"><span>MC 方块转换实时预览</span><span class="verdigris-text" id="px-out-stats">等待载入图片</span></div>
+          <div class="px-canvas-stage"><canvas id="px-preview-canvas"></canvas></div>
+        </div>
+      </div>
+
+      <div class="map-row">
+        <strong>地图画</strong>
+        <select id="map-size" class="select-input" aria-label="地图画尺寸">
+          <option value="">自定义</option><option value="128x128">1×1 · 128×128</option>
+          <option value="256x128">2×1 · 256×128</option><option value="128x256">1×2 · 128×256</option>
+          <option value="256x256">2×2 · 256×256</option>
+          <option value="512x512">4×4 · 512×512</option>
+        </select>
+        <select id="map-tile" class="select-input" aria-label="导入分图" hidden></select>
+        <button class="tbtn" id="map-save" hidden>分图全部存入蓝图库</button>
+        <button class="tbtn" id="px-fit" hidden></button>
+      </div>
+      <small>地图预设会拉伸至所选尺寸，可整张导入或按行列分图。预览取自方块材质，游戏地图颜色可能不同。</small>
+      <div id="px-range"></div>
+      <div class="px-controls-grid">
+        <div class="px-ctrl-group">
+          <div class="ctrl-title">自定义尺寸（长 × 高 × 厚）</div>
+          <div class="sandbox-inputs">
+            <label>长 W <input type="number" id="px-w" value="64" min="8" max="512" /></label>
+            <label>高 H <input type="number" id="px-h" value="64" min="8" max="512" /></label>
+            <label>厚 D <input type="number" id="px-d" value="1" min="1" max="16" /></label>
+          </div>
+          <div class="toggle-row" style="margin-top:8px;">
+            <label class="chip-toggle"><input type="checkbox" id="px-lock-ratio" checked /> <span>锁定原图比例</span></label>
+            <div class="preset-row">
+              <button class="tbtn compact-btn px-size-btn" data-w="32">32</button>
+              <button class="tbtn compact-btn px-size-btn" data-w="64">64</button>
+              <button class="tbtn compact-btn px-size-btn" data-w="96">96</button>
+              <button class="tbtn compact-btn px-size-btn" data-w="128">128</button>
+              <button class="tbtn compact-btn px-size-btn" data-w="256">256</button>
+              <button class="tbtn compact-btn px-size-btn" data-w="512">512</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-ctrl-group">
+          <div class="ctrl-title">立体形态与真实色板</div>
+          <div class="param-row two-col">
+            <select id="px-orient" class="select-input">
+              <option value="vertical">立式墙面像素画（X×Y×Z）</option>
+              <option value="horizontal">平铺地面地图画（X×Z×Y）</option>
+            </select>
+            <select id="px-depth-mode" class="select-input">
+              <option value="extrude">厚度模式：实体加厚</option>
+              <option value="relief">厚度模式：3D 亮度浮雕</option>
+            </select>
+          </div>
+          <select id="px-palette-group" class="select-input" style="margin-top:8px;">
+            <option value="all">全部可用方块</option>
+            <option value="clean">纯净均匀素色（羊毛 + 混凝土 + 陶瓦）</option>
+            <option value="natural">自然建筑建材（石材 + 木材 + 深板岩）</option>
+          </select>
+        </div>
+
+        <div class="px-ctrl-group">
+          <div class="ctrl-title">保真度微调</div>
+          <div class="param-row">
+            <label>蛇形抖动强度 <strong id="px-dither-val">35%</strong></label>
+            <input type="range" id="px-dither-strength" min="0" max="100" value="35" class="slider" />
+          </div>
+          <div class="param-row" style="margin-top:6px;">
+            <label>轮廓清晰度增强 <strong id="px-sharpen-val">18%</strong></label>
+            <input type="range" id="px-sharpen" min="0" max="60" value="18" class="slider" />
+          </div>
+        </div>
+      </div>
+
+      </div>
+      <div class="modal-actions">
+        <button class="tbtn" id="btn-px-reselect">更换图片</button>
+        <button class="tbtn primary-brass" id="btn-px-apply">确认并导入 3D 沙盘</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Resource Pack / Minecraft JAR Selector -->
+  <div class="modal-backdrop" id="assets-modal" hidden>
+    <div class="modal-box" style="width:min(560px,100%);">
+      <div class="modal-head">
+        <h3>材质源与世界材质包（原版 .jar + 世界材质包 .zip 叠加）</h3>
+        <button class="tbtn square" id="btn-close-assets" aria-label="关闭">×</button>
+      </div>
+      <p class="sub-note">软件本身不打包任何个人游戏文件。启动时自动检测当前电脑安装的我的世界客户端（.jar），若未检测到则保持空白，随时可手动导入客户端 .jar 或世界材质包 .zip 叠加。</p>
+      <div class="assets-overlay-bar" id="assets-overlay-bar" hidden>
+        <span id="assets-overlay-text">当前叠加世界材质包：--</span>
+        <button class="tbtn compact-btn" id="btn-clear-overlay">恢复纯原版</button>
+      </div>
+      <ul class="bp-list" id="assets-source-list" style="max-height:300px;overflow-y:auto;"></ul>
+      <div class="modal-actions">
+        <button class="tbtn" id="btn-refresh-assets">重新检测本机</button>
+        <button class="tbtn" id="btn-open-assets-folder" hidden>打开便携材质目录</button>
+        <button class="tbtn primary-brass" id="btn-upload-pack">导入世界材质包 .zip 或客户端 .jar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

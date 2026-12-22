@@ -1,0 +1,33 @@
+# Local blueprints, resource packs and game files
+/data/
+/蓝图库/
+/assets-packs/
+*.jar
+*.zip
+*.schem
+*.schematic
+*.litematic
+!/samples/redstone-piston-door.litematic
+
+# Portable builds, caches and backups
+/release/
+/.runtime-*/
+/.portable-backup*/
+node_modules/
+coverage/
+*.bak*
+*~
+*.log
+.env
+.env.*
+!.env.example
+Thumbs.db
+.DS_Store
+
+# Local design drafts and acceptance notes
+/public/design-demos/
+/direction-approved.md
+/directions.md
+/polish-log.md
+/_final_acceptance.ps1
+/ARCHITECTURE.md

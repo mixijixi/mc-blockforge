@@ -1,0 +1,816 @@
+{
+  "source": {
+    "clientJar": "26.3-Fabric 0.19.5.jar",
+    "clientJarSha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+    "languageObject": "minecraft/lang/zh_cn.json",
+    "languageHash": "de1ae476a280886cd270351333c1f05e4ee9c5a5",
+    "entityTypesClass": "net/minecraft/world/entity/EntityTypes",
+    "extraction": "EntityType$Builder.of(EntityFactory, MobCategory) + EntityType$Builder.sized(float,float) from javap -p -c; spawn egg items from assets/minecraft/items/*_spawn_egg.json"
+  },
+  "sizeConvention": "EntityType default collision size: [width, height, width] in blocks. Cube mobs (slime/magma_cube/sulfur_cube) also use EntityType default dimensions, not runtime/max Size-scaled dimensions.",
+  "mobCount": 89,
+  "spawnEggCount": 88,
+  "mobs": {
+    "villager": {
+      "name": "村民",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MISC",
+      "spawnEgg": true
+    },
+    "wandering_trader": {
+      "name": "流浪商人",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "zombie": {
+      "name": "僵尸",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "husk": {
+      "name": "尸壳",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "drowned": {
+      "name": "溺尸",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "zombie_villager": {
+      "name": "僵尸村民",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "skeleton": {
+      "name": "骷髅",
+      "size": [
+        0.6,
+        1.99
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "wither_skeleton": {
+      "name": "凋灵骷髅",
+      "size": [
+        0.7,
+        2.4
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "stray": {
+      "name": "流浪者",
+      "size": [
+        0.6,
+        1.99
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "bogged": {
+      "name": "沼骸",
+      "size": [
+        0.6,
+        1.99
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "parched": {
+      "name": "焦骸",
+      "size": [
+        0.6,
+        1.99
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "piglin": {
+      "name": "猪灵",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "piglin_brute": {
+      "name": "猪灵蛮兵",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "zombified_piglin": {
+      "name": "僵尸猪灵",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "witch": {
+      "name": "女巫",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "pillager": {
+      "name": "掠夺者",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "vindicator": {
+      "name": "卫道士",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "evoker": {
+      "name": "唤魔者",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "illusioner": {
+      "name": "幻术师",
+      "size": [
+        0.6,
+        1.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": false
+    },
+    "vex": {
+      "name": "恼鬼",
+      "size": [
+        0.4,
+        0.8
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "ravager": {
+      "name": "劫掠兽",
+      "size": [
+        1.95,
+        2.2
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "enderman": {
+      "name": "末影人",
+      "size": [
+        0.6,
+        2.9
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "creeper": {
+      "name": "苦力怕",
+      "size": [
+        0.6,
+        1.7
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "spider": {
+      "name": "蜘蛛",
+      "size": [
+        1.4,
+        0.9
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "cave_spider": {
+      "name": "洞穴蜘蛛",
+      "size": [
+        0.7,
+        0.5
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "iron_golem": {
+      "name": "铁傀儡",
+      "size": [
+        1.4,
+        2.7
+      ],
+      "mobCategory": "MISC",
+      "spawnEgg": true
+    },
+    "snow_golem": {
+      "name": "雪傀儡",
+      "size": [
+        0.7,
+        1.9
+      ],
+      "mobCategory": "MISC",
+      "spawnEgg": true
+    },
+    "copper_golem": {
+      "name": "铜傀儡",
+      "size": [
+        0.49,
+        0.98
+      ],
+      "mobCategory": "MISC",
+      "spawnEgg": true
+    },
+    "shulker": {
+      "name": "潜影贝",
+      "size": [
+        1,
+        1
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "blaze": {
+      "name": "烈焰人",
+      "size": [
+        0.6,
+        1.8
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "ghast": {
+      "name": "恶魂",
+      "size": [
+        4,
+        4
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "happy_ghast": {
+      "name": "快乐恶魂",
+      "size": [
+        4,
+        4
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "slime": {
+      "name": "史莱姆",
+      "size": [
+        0.52,
+        0.52
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "sulfur_cube": {
+      "name": "硫方怪",
+      "size": [
+        0.49,
+        0.49
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "camel_husk": {
+      "name": "骆驼尸壳",
+      "size": [
+        1.7,
+        2.375
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "zombie_nautilus": {
+      "name": "僵尸鹦鹉螺",
+      "size": [
+        0.875,
+        0.95
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "magma_cube": {
+      "name": "岩浆怪",
+      "size": [
+        0.52,
+        0.52
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "guardian": {
+      "name": "守卫者",
+      "size": [
+        0.85,
+        0.85
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "elder_guardian": {
+      "name": "远古守卫者",
+      "size": [
+        1.9975,
+        1.9975
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "phantom": {
+      "name": "幻翼",
+      "size": [
+        0.9,
+        0.5
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "hoglin": {
+      "name": "疣猪兽",
+      "size": [
+        1.3964844,
+        1.4
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "zoglin": {
+      "name": "僵尸疣猪兽",
+      "size": [
+        1.3964844,
+        1.4
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "silverfish": {
+      "name": "蠹虫",
+      "size": [
+        0.4,
+        0.3
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "endermite": {
+      "name": "末影螨",
+      "size": [
+        0.4,
+        0.3
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "warden": {
+      "name": "监守者",
+      "size": [
+        0.9,
+        2.9
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "breeze": {
+      "name": "旋风人",
+      "size": [
+        0.6,
+        1.77
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "creaking": {
+      "name": "嘎枝",
+      "size": [
+        0.9,
+        2.7
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "wither": {
+      "name": "凋灵",
+      "size": [
+        0.9,
+        3.5
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "ender_dragon": {
+      "name": "末影龙",
+      "size": [
+        16,
+        8
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "cow": {
+      "name": "牛",
+      "size": [
+        0.9,
+        1.4
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "mooshroom": {
+      "name": "哞菇",
+      "size": [
+        0.9,
+        1.4
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "pig": {
+      "name": "猪",
+      "size": [
+        0.9,
+        0.9
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "sheep": {
+      "name": "绵羊",
+      "size": [
+        0.9,
+        1.3
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "chicken": {
+      "name": "鸡",
+      "size": [
+        0.4,
+        0.7
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "wolf": {
+      "name": "狼",
+      "size": [
+        0.6,
+        0.85
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "cat": {
+      "name": "猫",
+      "size": [
+        0.6,
+        0.7
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "ocelot": {
+      "name": "豹猫",
+      "size": [
+        0.6,
+        0.7
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "fox": {
+      "name": "狐狸",
+      "size": [
+        0.6,
+        0.7
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "rabbit": {
+      "name": "兔子",
+      "size": [
+        0.49,
+        0.6
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "horse": {
+      "name": "马",
+      "size": [
+        1.3964844,
+        1.6
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "donkey": {
+      "name": "驴",
+      "size": [
+        1.3964844,
+        1.5
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "mule": {
+      "name": "骡",
+      "size": [
+        1.3964844,
+        1.6
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "skeleton_horse": {
+      "name": "骷髅马",
+      "size": [
+        1.3964844,
+        1.6
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "zombie_horse": {
+      "name": "僵尸马",
+      "size": [
+        1.3964844,
+        1.6
+      ],
+      "mobCategory": "MONSTER",
+      "spawnEgg": true
+    },
+    "llama": {
+      "name": "羊驼",
+      "size": [
+        0.9,
+        1.87
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "trader_llama": {
+      "name": "行商羊驼",
+      "size": [
+        0.9,
+        1.87
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "camel": {
+      "name": "骆驼",
+      "size": [
+        1.7,
+        2.375
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "goat": {
+      "name": "山羊",
+      "size": [
+        0.9,
+        1.3
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "panda": {
+      "name": "熊猫",
+      "size": [
+        1.3,
+        1.25
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "polar_bear": {
+      "name": "北极熊",
+      "size": [
+        1.4,
+        1.4
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "bee": {
+      "name": "蜜蜂",
+      "size": [
+        0.55,
+        0.5
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "bat": {
+      "name": "蝙蝠",
+      "size": [
+        0.5,
+        0.9
+      ],
+      "mobCategory": "AMBIENT",
+      "spawnEgg": true
+    },
+    "parrot": {
+      "name": "鹦鹉",
+      "size": [
+        0.5,
+        0.9
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "turtle": {
+      "name": "海龟",
+      "size": [
+        1.2,
+        0.4
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "dolphin": {
+      "name": "海豚",
+      "size": [
+        0.9,
+        0.6
+      ],
+      "mobCategory": "WATER_CREATURE",
+      "spawnEgg": true
+    },
+    "squid": {
+      "name": "鱿鱼",
+      "size": [
+        0.8,
+        0.8
+      ],
+      "mobCategory": "WATER_CREATURE",
+      "spawnEgg": true
+    },
+    "glow_squid": {
+      "name": "发光鱿鱼",
+      "size": [
+        0.8,
+        0.8
+      ],
+      "mobCategory": "UNDERGROUND_WATER_CREATURE",
+      "spawnEgg": true
+    },
+    "cod": {
+      "name": "鳕鱼",
+      "size": [
+        0.5,
+        0.3
+      ],
+      "mobCategory": "WATER_AMBIENT",
+      "spawnEgg": true
+    },
+    "salmon": {
+      "name": "鲑鱼",
+      "size": [
+        0.7,
+        0.4
+      ],
+      "mobCategory": "WATER_AMBIENT",
+      "spawnEgg": true
+    },
+    "pufferfish": {
+      "name": "河豚",
+      "size": [
+        0.7,
+        0.7
+      ],
+      "mobCategory": "WATER_AMBIENT",
+      "spawnEgg": true
+    },
+    "tropical_fish": {
+      "name": "热带鱼",
+      "size": [
+        0.5,
+        0.4
+      ],
+      "mobCategory": "WATER_AMBIENT",
+      "spawnEgg": true
+    },
+    "tadpole": {
+      "name": "蝌蚪",
+      "size": [
+        0.4,
+        0.3
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "nautilus": {
+      "name": "鹦鹉螺",
+      "size": [
+        0.875,
+        0.95
+      ],
+      "mobCategory": "WATER_CREATURE",
+      "spawnEgg": true
+    },
+    "axolotl": {
+      "name": "美西螈",
+      "size": [
+        0.75,
+        0.42
+      ],
+      "mobCategory": "AXOLOTLS",
+      "spawnEgg": true
+    },
+    "frog": {
+      "name": "青蛙",
+      "size": [
+        0.5,
+        0.5
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "allay": {
+      "name": "悦灵",
+      "size": [
+        0.35,
+        0.6
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "sniffer": {
+      "name": "嗅探兽",
+      "size": [
+        1.9,
+        1.75
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "armadillo": {
+      "name": "犰狳",
+      "size": [
+        0.7,
+        0.65
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    },
+    "strider": {
+      "name": "炽足兽",
+      "size": [
+        0.9,
+        1.7
+      ],
+      "mobCategory": "CREATURE",
+      "spawnEgg": true
+    }
+  }
+}

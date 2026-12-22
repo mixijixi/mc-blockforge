@@ -1,0 +1,14 @@
+{
+  "name": "mc-blockforge-studio",
+  "version": "1.0.0",
+  "description": "BlockForge Studio（方块工坊）— 我的世界 3D 建筑蓝图设计、像素画生成、Litematic/.mcfunction 导出与生存工具箱",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "build:portable": "node scripts/build-portable.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
